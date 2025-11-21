@@ -1,0 +1,59 @@
+export interface WeatherData {
+    current_weather: {
+        temperature: number;
+        windspeed: number;
+        winddirection: number;
+        weathercode: number;
+        time: string;
+    };
+    hourly: {
+        time: string[];
+        temperature_2m: number[];
+        weather_code: number[];
+        is_day: number[];
+        uv_index: number[];
+    };
+    daily: {
+        time: string[];
+        weather_code: number[];
+        temperature_2m_max: number[];
+        temperature_2m_min: number[];
+        sunrise: string[];
+        sunset: string[];
+        precipitation_sum: number[];
+        rain_sum: number[];
+        uv_index_max: number[];
+    };
+    current: {
+        time: string;
+        temperature_2m: number;
+        relative_humidity_2m: number;
+        apparent_temperature: number;
+        is_day: number;
+        weather_code: number;
+        wind_speed_10m: number;
+        wind_direction_10m: number;
+        pressure_msl: number;
+        surface_pressure: number;
+        cloud_cover: number;
+        uv_index: number;
+    };
+}
+
+export interface FavoriteCity {
+    _id: string;
+    name: string;
+    lat: number;
+    lon: number;
+    country?: string;
+    admin1?: string;
+}
+
+export interface SearchResult {
+    id: number;
+    name: string;
+    latitude: number;
+    longitude: number;
+    country: string;
+    admin1: string;
+}

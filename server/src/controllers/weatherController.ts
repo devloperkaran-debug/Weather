@@ -1,0 +1,56 @@
+import { Request, Response } from 'express';
+import axios from 'axios';
+
+const OPEN_METEO_URL = 'https://api.open-meteo.com/v1/forecast';
+const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+
+export const getWeather = async (req: Request, res: Response) => {
+    const { lat, lon } = req.query;
+
+    if (!lat || !lon) {
+        return res.status(400).json({ message: 'Latitude and Longitude are required' });
+    }
+
+    try {
+        const response = await axios.get(OPEN_METEO_URL, {
+            params: {
+                latitude: lat,
+                longitude: lon,
+                current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,surface_pressure,cloud_cover',
+                hourly: 'temperature_2m,weather_code,is_day,uv_index',
+                daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,rain_sum',
+                timezone: 'auto',
+                forecast_days: 8
+            }
+        });
+
+        res.json(response.data);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Error fetching weather data' });
+    }
+};
+
+export const searchCity = async (req: Request, res: Response) => {
+    const { query } = req.query;
+
+    if (!query) {
+        return res.status(400).json({ message: 'Query is required' });
+    }
+
+    try {
+        const response = await axios.get(GEOCODING_URL, {
+            params: {
+                name: query,
+                count: 5,
+                language: 'en',
+                format: 'json'
+            }
+        });
+
+        res.json(response.data.results || []);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Error searching city' });
+    }
+};
