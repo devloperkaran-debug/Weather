@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin } from 'lucide-react';
 import { searchCities } from '../services/api';
 import { useWeather } from '../context/WeatherContext';
-import { SearchResult } from '../types/weather';
+import type { SearchResult } from '../types/weather';
 
 export const SearchBar = () => {
     const [query, setQuery] = useState('');
@@ -37,29 +37,29 @@ export const SearchBar = () => {
     };
 
     return (
-        <div className="relative w-full max-w-md" ref={wrapperRef}>
+        <div className="relative w-full" ref={wrapperRef}>
             <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 h-5 w-5" />
                 <input
                     type="text"
-                    className="w-full pl-10 pr-4 py-2 rounded-full bg-white shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
-                    placeholder="Search city..."
+                    className="w-full rounded-2xl border border-white/30 bg-white/80 px-11 py-3 text-base text-slate-800 shadow-xl placeholder:text-slate-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sky-400"
+                    placeholder="Search a city or region..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                 />
             </div>
             {isOpen && results.length > 0 && (
-                <div className="absolute z-10 w-full mt-1 bg-white rounded-lg shadow-lg max-h-60 overflow-auto">
+                <div className="absolute z-10 mt-2 w-full max-h-64 overflow-auto rounded-2xl border border-white/40 bg-white/95 p-1 shadow-2xl">
                     {results.map((city) => (
                         <button
                             key={city.id}
-                            className="w-full text-left px-4 py-2 hover:bg-gray-100 flex items-center gap-2"
+                            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-slate-700 transition hover:bg-slate-100"
                             onClick={() => handleSelect(city)}
                         >
-                            <MapPin className="h-4 w-4 text-gray-400" />
+                            <MapPin className="h-4 w-4 text-slate-400" />
                             <div>
-                                <div className="font-medium text-gray-800">{city.name}</div>
-                                <div className="text-xs text-gray-500">{city.admin1}, {city.country}</div>
+                                <div className="font-medium">{city.name}</div>
+                                <div className="text-xs text-slate-500">{city.admin1}, {city.country}</div>
                             </div>
                         </button>
                     ))}

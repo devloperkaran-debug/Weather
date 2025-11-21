@@ -12,46 +12,46 @@ export const WeatherDetails = () => {
         {
             label: 'Humidity',
             value: `${weather.current.relative_humidity_2m}%`,
-            icon: <Droplets className="h-6 w-6 text-blue-500" />,
+            icon: <Droplets className="h-5 w-5 text-sky-300" />,
         },
         {
             label: 'Wind',
-            value: `${weather.current.wind_speed_10m} km/h`,
-            icon: <Wind className="h-6 w-6 text-gray-500" />,
+            value: `${Math.round(weather.current.wind_speed_10m)} km/h`,
+            icon: <Wind className="h-5 w-5 text-slate-200" />,
         },
         {
             label: 'UV Index',
             value: weather.current.uv_index,
-            icon: <Sun className="h-6 w-6 text-orange-500" />,
+            icon: <Sun className="h-5 w-5 text-amber-200" />,
         },
         {
             label: 'Sunrise',
             value: format(new Date(weather.daily.sunrise[0]), 'h:mm a'),
-            icon: <Sunrise className="h-6 w-6 text-yellow-500" />,
+            icon: <Sunrise className="h-5 w-5 text-yellow-200" />,
         },
         {
             label: 'Sunset',
             value: format(new Date(weather.daily.sunset[0]), 'h:mm a'),
-            icon: <Sunset className="h-6 w-6 text-orange-400" />,
+            icon: <Sunset className="h-5 w-5 text-orange-200" />,
         },
         {
             label: 'Pressure',
             value: `${weather.current.pressure_msl} hPa`,
-            icon: <Gauge className="h-6 w-6 text-purple-500" />,
+            icon: <Gauge className="h-5 w-5 text-purple-200" />,
         },
     ];
 
     return (
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-6">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">Weather Details</h2>
-            <div className="grid grid-cols-2 gap-4">
+        <div className="glass-card glass-card--light p-6">
+            <h2 className="text-xl font-semibold text-white">Weather details</h2>
+            <div className="mt-4 grid grid-cols-2 gap-4">
                 {details.map((item) => (
-                    <div key={item.label} className="bg-gray-50 p-4 rounded-2xl flex flex-col gap-2">
-                        <div className="flex items-center gap-2 text-gray-500 text-sm font-medium">
+                    <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-4 text-slate-100">
+                        <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-slate-300">
                             {item.icon}
                             {item.label}
                         </div>
-                        <div className="text-2xl font-bold text-gray-800">{item.value}</div>
+                        <div className="mt-3 text-2xl font-semibold text-white">{item.value}</div>
                     </div>
                 ))}
             </div>
