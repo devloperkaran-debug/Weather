@@ -1,7 +1,8 @@
 import { useWeather } from '../context/WeatherContext';
 import { Cloud, Sun, CloudRain, CloudSnow, CloudLightning, Moon, CloudDrizzle } from 'lucide-react';
 import { format } from 'date-fns';
-import { useRef, useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import { Temp } from './Temp';
 
 // Helper functions (moved outside or duplicated as per instruction's implied structure)
 // In a real app, these would likely be in a utility file or passed down via props/context
@@ -31,65 +32,46 @@ const describe = (code: number) => {
 
 // New DailyForecast component (7-day outlook)
 export const DailyForecast = () => {
-    const { weather, setHoveredDay, selectedDay, setSelectedDay } = useWeather();
-    const hoverTimeoutRef = useRef<number | null>(null);
+    const { weather, selectedDay, setSelectedDay } = useWeather();
+
+    const handleClick = useCallback((index: number) => {
+        setSelectedDay(current => current === index ? null : index);
+    }, [setSelectedDay]);
 
     if (!weather) return null;
-
-    // Cleanup timeout on unmount
-    useEffect(() => {
-        return () => {
-            if (hoverTimeoutRef.current) {
-                clearTimeout(hoverTimeoutRef.current);
-            }
-        };
-    }, []);
-
-    // Debounce hover updates to prevent lag - memoized to prevent re-renders
-    const handleMouseEnter = useCallback((index: number) => {
-        if (hoverTimeoutRef.current) {
-            clearTimeout(hoverTimeoutRef.current);
-        }
-        hoverTimeoutRef.current = window.setTimeout(() => setHoveredDay(index), 150);
-    }, [setHoveredDay]);
-
-    const handleMouseLeave = useCallback(() => {
-        if (hoverTimeoutRef.current) {
-            clearTimeout(hoverTimeoutRef.current);
-        }
-        setHoveredDay(null);
-    }, [setHoveredDay]);
 
     return (
         <div className="glass-card glass-card--light p-6 w-full">
             <h2 className="text-xl font-semibold text-white mb-4">7-day outlook</h2>
             <div className="flex flex-col gap-3">
-                {weather.daily.time.map((time, index) => (
-                    <div
-                        key={time}
-                        className={`flex items-center rounded-2xl border px-4 py-3 transition-all duration-200 cursor-pointer ${selectedDay === index
-                            ? 'bg-white/10 border-white/20'
-                            : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/15'
-                            }`}
-                        onMouseEnter={() => handleMouseEnter(index)}
-                        onMouseLeave={handleMouseLeave}
-                        onClick={() => setSelectedDay(index === selectedDay ? null : index)}
-                    >
-                        <span className="w-24 text-sm font-medium text-slate-300">
-                            {index === 0 ? 'Today' : format(new Date(time), 'EEEE')}
-                        </span>
-                        <div className="flex flex-1 items-center gap-3">
-                            <div className="flex items-center gap-2">
-                                {getWeatherIcon(weather.daily.weather_code[index])}
-                                <span className="text-xs text-slate-400">{describe(weather.daily.weather_code[index])}</span>
-                            </div>
-                            <div className="ml-auto flex w-28 items-center justify-end gap-4">
-                                <span className="text-lg font-semibold text-white">{Math.round(weather.daily.temperature_2m_max[index])}°</span>
-                                <span className="text-sm text-slate-300">{Math.round(weather.daily.temperature_2m_min[index])}°</span>
+                {weather.daily.time.map((time, index) => {
+                    const isSelected = selectedDay === index;
+
+                    return (
+                        <div
+                            key={time}
+                            className={`flex items-center rounded-2xl border px-4 py-3 transition-all duration-200 cursor-pointer ${isSelected
+                                ? 'bg-white/10 border-white/20'
+                                : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/15'
+                                }`}
+                            onClick={() => handleClick(index)}
+                        >
+                            <span className="w-24 text-sm font-medium text-slate-300">
+                                {index === 0 ? 'Today' : format(new Date(time), 'EEEE')}
+                            </span>
+                            <div className="flex flex-1 items-center gap-3">
+                                <div className="flex items-center gap-2">
+                                    {getWeatherIcon(weather.daily.weather_code[index])}
+                                    <span className="text-xs text-slate-400">{describe(weather.daily.weather_code[index])}</span>
+                                </div>
+                                <div className="ml-auto flex w-28 items-center justify-end gap-4">
+                                    <span className="text-lg font-semibold text-white"><Temp value={weather.daily.temperature_2m_max[index]} showUnit={false} />°</span>
+                                    <span className="text-sm text-slate-300"><Temp value={weather.daily.temperature_2m_min[index]} showUnit={false} />°</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );
@@ -97,7 +79,7 @@ export const DailyForecast = () => {
 
 // New DailyForecastGrid component (24-hour forecast)
 export const DailyForecastGrid = () => {
-    const { weather, hoveredDay, selectedDay } = useWeather();
+    const { weather, selectedDay } = useWeather();
 
     if (!weather) return null;
 
@@ -120,10 +102,10 @@ export const DailyForecastGrid = () => {
         }));
     }, [weather]);
 
-    // Memoize the active day index - null if nothing selected/hovered
+    // Memoize the active day index - null if nothing selected
     const activeDayIndex = useMemo(() => {
-        return hoveredDay ?? selectedDay ?? null;
-    }, [hoveredDay, selectedDay]);
+        return selectedDay ?? null;
+    }, [selectedDay]);
 
     // Memoize the hourly data to prevent recalculation on every render
     const activeHourlyData = useMemo(() => {
@@ -160,7 +142,7 @@ export const DailyForecastGrid = () => {
                                         })()}
                                     </span>
                                     {getWeatherIcon(hour.code, hour.isDay, 'h-8 w-8')}
-                                    <span className="text-lg font-bold text-white">{Math.round(hour.temp)}°</span>
+                                    <span className="text-lg font-bold text-white"><Temp value={hour.temp} showUnit={false} />°</span>
                                 </div>
                             ))}
                         </div>
@@ -178,7 +160,7 @@ export const DailyForecastGrid = () => {
                     <div>
                         <h3 className="text-xl font-semibold text-white mb-2">24-Hour Forecast</h3>
                         <p className="text-sm text-slate-400 max-w-xs">
-                            Hover over or click a day in the 7-day outlook to see its hourly forecast
+                            Click a day in the 7-day outlook to see its hourly forecast
                         </p>
                     </div>
                 </div>

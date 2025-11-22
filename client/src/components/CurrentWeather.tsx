@@ -1,6 +1,7 @@
 import { useWeather } from '../context/WeatherContext';
 import { Cloud, Sun, CloudRain, CloudSnow, CloudLightning, Star, Moon, CloudDrizzle } from 'lucide-react';
 import { format } from 'date-fns';
+import { Temp } from './Temp';
 
 export const CurrentWeather = () => {
     const { weather, location, toggleFavorite, favorites } = useWeather();
@@ -84,7 +85,7 @@ export const CurrentWeather = () => {
                     </div>
                     <div className="flex items-center gap-6">
                         <div className="text-7xl font-light tracking-tight text-white sm:text-8xl">
-                            {Math.round(weather.current.temperature_2m)}°
+                            <Temp value={weather.current.temperature_2m} showUnit={false} />°
                         </div>
                         <div className="flex flex-col items-center gap-2">
                             {getWeatherIcon(weather.current.weather_code, weather.current.is_day)}
@@ -93,11 +94,11 @@ export const CurrentWeather = () => {
                     </div>
                 </div>
                 <p className="text-sm font-medium text-slate-300">
-                    Feels like {Math.round(weather.current.apparent_temperature)}° • High {Math.round(weather.daily.temperature_2m_max[0])}° • Low {Math.round(weather.daily.temperature_2m_min[0])}°
+                    Feels like <Temp value={weather.current.apparent_temperature} showUnit={false} />° • High <Temp value={weather.daily.temperature_2m_max[0]} showUnit={false} />° • Low <Temp value={weather.daily.temperature_2m_min[0]} showUnit={false} />°
                 </p>
                 {/* Temperature Graph */}
                 <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] p-6 backdrop-blur-sm">
-                    <p className="text-xs uppercase tracking-wider text-slate-300 mb-6 font-semibold">Temperature Trend (Next 12 Hours)</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-300 mb-6 font-semibold">Temperature Trend (Next 12 Hrs)</p>
                     <div className="relative h-40">
                         {(() => {
                             // Get next 12 hours of temperature data
@@ -111,6 +112,15 @@ export const CurrentWeather = () => {
                             const startIdx = currentHourIndex !== -1 ? currentHourIndex : 0;
                             const temps = weather.hourly.temperature_2m.slice(startIdx, startIdx + 12);
 
+                            // Safety check: ensure we have data
+                            if (!temps || temps.length === 0) {
+                                return (
+                                    <div className="flex items-center justify-center h-full text-slate-400 text-sm">
+                                        No temperature data available
+                                    </div>
+                                );
+                            }
+
                             const minTemp = Math.min(...temps);
                             const maxTemp = Math.max(...temps);
                             const tempRange = maxTemp - minTemp || 1;
@@ -119,10 +129,10 @@ export const CurrentWeather = () => {
                                 <>
                                     <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                                         {/* Grid lines */}
-                                        <line x1="0" y1="20" x2="100" y2="20" stroke="rgba(255,255,255,0.05)" strokeWidth="0.3" />
-                                        <line x1="0" y1="40" x2="100" y2="40" stroke="rgba(255,255,255,0.05)" strokeWidth="0.3" />
-                                        <line x1="0" y1="60" x2="100" y2="60" stroke="rgba(255,255,255,0.05)" strokeWidth="0.3" />
-                                        <line x1="0" y1="80" x2="100" y2="80" stroke="rgba(255,255,255,0.05)" strokeWidth="0.3" />
+                                        <line x1="0" y1="20" x2="100" y2="20" stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+                                        <line x1="0" y1="40" x2="100" y2="40" stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+                                        <line x1="0" y1="60" x2="100" y2="60" stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+                                        <line x1="0" y1="80" x2="100" y2="80" stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
 
                                         {/* Gradient definitions */}
                                         <defs>
@@ -163,7 +173,7 @@ export const CurrentWeather = () => {
                                             />
                                         </polygon>
 
-                                        {/* Temperature line with animation */}
+                                        {/* Temperature line with consistent stroke width */}
                                         <polyline
                                             points={temps.map((temp, i) => {
                                                 const x = (i / (temps.length - 1)) * 100;
@@ -176,6 +186,7 @@ export const CurrentWeather = () => {
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
                                             filter="url(#glow)"
+                                            vectorEffect="non-scaling-stroke"
                                             strokeDasharray="1000"
                                             strokeDashoffset="1000"
                                         >
@@ -190,29 +201,35 @@ export const CurrentWeather = () => {
                                     </svg>
 
                                     {/* Temperature dots and labels */}
-                                    <div className="absolute inset-0">
+                                    <div className="absolute inset-0 pointer-events-none">
                                         {temps.map((temp, i) => {
                                             const x = (i / (temps.length - 1)) * 100;
                                             const y = 100 - ((temp - minTemp) / tempRange) * 70 - 15;
+                                            const isKeyPoint = i === 0 || i === Math.floor(temps.length / 2) || i === temps.length - 1;
+
                                             return (
                                                 <div
                                                     key={i}
-                                                    className="absolute group cursor-pointer"
+                                                    className="absolute group pointer-events-auto cursor-pointer"
                                                     style={{
                                                         left: `${x}%`,
                                                         top: `${y}%`,
-                                                        transform: 'translate(-50%, -50%)'
+                                                        transform: 'translate(-50%, -50%)',
+                                                        zIndex: 10
                                                     }}
                                                 >
-                                                    {/* Dot */}
-                                                    <div className="w-2.5 h-2.5 rounded-full bg-white shadow-lg ring-2 ring-blue-400/50 transition-all duration-300 group-hover:scale-150 group-hover:ring-4 group-hover:ring-blue-400/70" />
+                                                    {/* Dot - larger and more visible */}
+                                                    <div className="w-3 h-3 rounded-full bg-white shadow-lg ring-2 ring-blue-400/60 transition-all duration-300 group-hover:scale-[1.8] group-hover:ring-4 group-hover:ring-blue-400/80 group-hover:shadow-2xl" />
 
-                                                    {/* Temperature label on hover */}
-                                                    <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-                                                        <div className="bg-slate-800/90 backdrop-blur-sm text-white text-xs font-semibold px-2 py-1 rounded-lg shadow-xl whitespace-nowrap">
-                                                            {Math.round(temp)}°
-                                                            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1">
-                                                                <div className="border-4 border-transparent border-t-slate-800/90" />
+                                                    {/* Temperature label - always visible for key points, hover for others */}
+                                                    <div className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 transition-all duration-200 ${isKeyPoint ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                                                        }`}
+                                                        style={{ zIndex: 20 }}
+                                                    >
+                                                        <div className="bg-slate-900/95 backdrop-blur-md text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-2xl whitespace-nowrap border border-white/10">
+                                                            <Temp value={temp} showUnit={false} />°
+                                                            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px">
+                                                                <div className="border-[5px] border-transparent border-t-slate-900/95" />
                                                             </div>
                                                         </div>
                                                     </div>
@@ -234,11 +251,11 @@ export const CurrentWeather = () => {
                     <div className="flex justify-between mt-3 text-xs">
                         <div className="flex items-center gap-1.5">
                             <div className="w-2 h-2 rounded-full bg-blue-400" />
-                            <span className="text-slate-400">Low: {Math.round(weather.daily.temperature_2m_min[0])}°</span>
+                            <span className="text-slate-400">Low: <Temp value={weather.daily.temperature_2m_min[0]} showUnit={false} />°</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                             <div className="w-2 h-2 rounded-full bg-red-400" />
-                            <span className="text-slate-400">High: {Math.round(weather.daily.temperature_2m_max[0])}°</span>
+                            <span className="text-slate-400">High: <Temp value={weather.daily.temperature_2m_max[0]} showUnit={false} />°</span>
                         </div>
                     </div>
                 </div>

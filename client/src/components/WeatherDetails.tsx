@@ -1,6 +1,7 @@
 import { useWeather } from '../context/WeatherContext';
 import { Droplets, Wind, Sun, Gauge, Sunset, Sunrise, Waves } from 'lucide-react';
 import { format } from 'date-fns';
+import { Temp } from './Temp';
 
 export const WeatherDetails = () => {
     const { weather } = useWeather();
@@ -20,7 +21,7 @@ export const WeatherDetails = () => {
     const details = [
         {
             label: 'Feels Like',
-            value: `${Math.round(weather.current.apparent_temperature)}°`,
+            value: <Temp value={weather.current.apparent_temperature} />,
             icon: <Gauge className="h-5 w-5 text-pink-200" />,
         },
         {

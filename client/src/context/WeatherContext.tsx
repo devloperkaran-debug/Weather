@@ -14,7 +14,10 @@ interface WeatherContextType {
     hoveredDay: number | null;
     setHoveredDay: (day: number | null) => void;
     selectedDay: number | null;
-    setSelectedDay: (day: number | null) => void;
+    setSelectedDay: (day: number | null | ((prev: number | null) => number | null)) => void;
+    temperatureUnit: 'C' | 'F';
+    setTemperatureUnit: (unit: 'C' | 'F') => void;
+    convertTemp: (tempC: number) => number;
 }
 
 const WeatherContext = createContext<WeatherContextType | undefined>(undefined);
@@ -28,6 +31,15 @@ export const WeatherProvider = ({ children }: { children: ReactNode }) => {
 
     const [hoveredDay, setHoveredDay] = useState<number | null>(null);
     const [selectedDay, setSelectedDay] = useState<number | null>(null);
+    const [temperatureUnit, setTemperatureUnit] = useState<'C' | 'F'>('C');
+
+    // Temperature conversion function
+    const convertTemp = (tempC: number): number => {
+        if (temperatureUnit === 'F') {
+            return (tempC * 9 / 5) + 32;
+        }
+        return tempC;
+    };
 
     const fetchWeather = async (lat: number, lon: number, name: string) => {
         // Update location immediately for faster perceived performance
@@ -82,7 +94,23 @@ export const WeatherProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     return (
-        <WeatherContext.Provider value={{ weather, loading, error, location, favorites, fetchWeather, refreshFavorites, toggleFavorite, hoveredDay, setHoveredDay, selectedDay, setSelectedDay }}>
+        <WeatherContext.Provider value={{
+            weather,
+            loading,
+            error,
+            location,
+            favorites,
+            fetchWeather,
+            refreshFavorites,
+            toggleFavorite,
+            hoveredDay,
+            setHoveredDay,
+            selectedDay,
+            setSelectedDay,
+            temperatureUnit,
+            setTemperatureUnit,
+            convertTemp
+        }}>
             {children}
         </WeatherContext.Provider>
     );

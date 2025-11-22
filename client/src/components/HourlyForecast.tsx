@@ -1,5 +1,6 @@
 import { useWeather } from '../context/WeatherContext';
 import { Cloud, Sun, CloudRain, CloudSnow, CloudLightning, Moon, CloudDrizzle } from 'lucide-react';
+import { Temp } from './Temp';
 
 export const HourlyForecast = () => {
     const { weather } = useWeather();
@@ -57,7 +58,7 @@ export const HourlyForecast = () => {
                             })()}
                         </span>
                         {getWeatherIcon(next24Codes[index], next24IsDay[index])}
-                        <span className="text-lg font-semibold">{Math.round(next24Temps[index])}°</span>
+                        <span className="text-lg font-semibold"><Temp value={next24Temps[index]} showUnit={false} />°</span>
                     </div>
                 ))}
             </div>
