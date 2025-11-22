@@ -1,45 +1,22 @@
 
+
 import { SearchBar } from '../components/SearchBar';
 import { CurrentWeather } from '../components/CurrentWeather';
 import { HourlyForecast } from '../components/HourlyForecast';
-import { DailyForecast } from '../components/DailyForecast';
+import { DailyForecast, DailyForecastGrid } from '../components/DailyForecast';
 import { WeatherDetails } from '../components/WeatherDetails';
 import { FavoritesList } from '../components/FavoritesList';
 import { useWeather } from '../context/WeatherContext';
-import { format } from 'date-fns';
 
 export const HomePage = () => {
     const { loading, error, weather } = useWeather();
 
-    const quickStats = weather
-        ? [
-            {
-                label: 'Feels like',
-                value: `${Math.round(weather.current.apparent_temperature)}°`,
-                helper: 'Real feel right now',
-            },
-            {
-                label: 'Humidity',
-                value: `${weather.current.relative_humidity_2m}%`,
-                helper: 'Moisture in the air',
-            },
-            {
-                label: 'Wind',
-                value: `${Math.round(weather.current.wind_speed_10m)} km/h`,
-                helper: 'Surface wind speed',
-            },
-            {
-                label: 'Sunset',
-                value: format(new Date(weather.daily.sunset[0]), 'h:mm a'),
-                helper: 'Today’s sunset',
-            },
-        ]
-        : [
-            { label: 'Coverage', value: '185k+', helper: 'Searchable places' },
-            { label: 'Updates', value: 'Hourly', helper: 'Fresh Open-Meteo data' },
-            { label: 'Forecasts', value: '24h', helper: 'Minute-level detail' },
-            { label: 'Favorites', value: 'Sync', helper: 'Cloud backed storage' },
-        ];
+    const quickStats = [
+        { label: 'Coverage', value: '185k+', helper: 'Searchable places' },
+        { label: 'Updates', value: 'Hourly', helper: 'Fresh Open-Meteo data' },
+        { label: 'Forecasts', value: '24h', helper: 'Minute-level detail' },
+        { label: 'Favorites', value: 'Sync', helper: 'Cloud backed storage' },
+    ];
 
     return (
         <div className="relative min-h-screen overflow-hidden bg-transparent px-4 py-8 text-slate-50 md:px-8">
@@ -112,8 +89,47 @@ export const HomePage = () => {
                     </div>
                 )}
 
-                {weather && (
+
+                {loading && weather && (
                     <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                        <div className="space-y-8 lg:col-span-2">
+                            {/* Loading skeleton for CurrentWeather */}
+                            <div className="glass-card relative overflow-hidden p-8 animate-pulse">
+                                <div className="h-6 w-32 bg-slate-700/50 rounded mb-4" />
+                                <div className="h-10 w-48 bg-slate-700/50 rounded mb-6" />
+                                <div className="h-32 w-full bg-slate-700/30 rounded-2xl" />
+                            </div>
+                            {/* Loading skeleton for HourlyForecast */}
+                            <div className="glass-card glass-card--light p-6 animate-pulse">
+                                <div className="h-6 w-40 bg-slate-700/50 rounded mb-4" />
+                                <div className="h-24 w-full bg-slate-700/30 rounded-2xl" />
+                            </div>
+                            {/* Loading skeleton for DailyForecast */}
+                            <div className="glass-card glass-card--light p-6 animate-pulse">
+                                <div className="h-6 w-36 bg-slate-700/50 rounded mb-4" />
+                                <div className="space-y-3">
+                                    {[...Array(7)].map((_, i) => (
+                                        <div key={i} className="h-12 w-full bg-slate-700/30 rounded-xl" />
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="space-y-8">
+                            {/* Loading skeleton for WeatherDetails */}
+                            <div className="glass-card glass-card--light p-6 animate-pulse">
+                                <div className="h-6 w-32 bg-slate-700/50 rounded mb-4" />
+                                <div className="grid grid-cols-2 gap-4">
+                                    {[...Array(8)].map((_, i) => (
+                                        <div key={i} className="h-20 bg-slate-700/30 rounded-2xl" />
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {weather && !loading && (
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 animate-in fade-in duration-300">
                         <div className="space-y-8 lg:col-span-2">
                             <CurrentWeather />
                             <HourlyForecast />
@@ -122,6 +138,7 @@ export const HomePage = () => {
                         <div className="space-y-8">
                             <WeatherDetails />
                             <FavoritesList />
+                            <DailyForecastGrid />
                         </div>
                     </div>
                 )}

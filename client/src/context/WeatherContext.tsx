@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import type { WeatherData, FavoriteCity } from '../types/weather';
 import * as api from '../services/api';
 
@@ -11,6 +11,10 @@ interface WeatherContextType {
     fetchWeather: (lat: number, lon: number, name: string) => Promise<void>;
     refreshFavorites: () => Promise<void>;
     toggleFavorite: (city: Omit<FavoriteCity, '_id'>) => Promise<void>;
+    hoveredDay: number | null;
+    setHoveredDay: (day: number | null) => void;
+    selectedDay: number | null;
+    setSelectedDay: (day: number | null) => void;
 }
 
 const WeatherContext = createContext<WeatherContextType | undefined>(undefined);
@@ -22,13 +26,18 @@ export const WeatherProvider = ({ children }: { children: ReactNode }) => {
     const [location, setLocation] = useState({ lat: 40.7128, lon: -74.0060, name: 'New York' }); // Default
     const [favorites, setFavorites] = useState<FavoriteCity[]>([]);
 
+    const [hoveredDay, setHoveredDay] = useState<number | null>(null);
+    const [selectedDay, setSelectedDay] = useState<number | null>(null);
+
     const fetchWeather = async (lat: number, lon: number, name: string) => {
+        // Update location immediately for faster perceived performance
+        setLocation({ lat, lon, name });
         setLoading(true);
         setError(null);
+        setSelectedDay(null); // Reset selection on location change
         try {
             const data = await api.getWeatherData(lat, lon);
             setWeather(data);
-            setLocation({ lat, lon, name });
         } catch (err) {
             setError('Failed to fetch weather data');
         } finally {
@@ -73,7 +82,7 @@ export const WeatherProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     return (
-        <WeatherContext.Provider value={{ weather, loading, error, location, favorites, fetchWeather, refreshFavorites, toggleFavorite }}>
+        <WeatherContext.Provider value={{ weather, loading, error, location, favorites, fetchWeather, refreshFavorites, toggleFavorite, hoveredDay, setHoveredDay, selectedDay, setSelectedDay }}>
             {children}
         </WeatherContext.Provider>
     );

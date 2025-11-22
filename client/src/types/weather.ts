@@ -38,6 +38,11 @@ export interface WeatherData {
         cloud_cover: number;
         uv_index: number;
     };
+    air_quality?: {
+        us_aqi: number;
+        pm10: number;
+        pm2_5: number;
+    } | null;
 }
 
 export interface FavoriteCity {
