@@ -65,12 +65,13 @@ export const searchCity = async (req: Request, res: Response) => {
         const response = await axios.get(GEOCODING_URL, {
             params: {
                 name: query,
-                count: 5,
+                count: 100,
                 language: 'en',
                 format: 'json'
             }
         });
 
+        console.log(`Search query: "${query}", Results found: ${response.data.results?.length || 0}`);
         res.json(response.data.results || []);
     } catch (error) {
         console.error(error);
